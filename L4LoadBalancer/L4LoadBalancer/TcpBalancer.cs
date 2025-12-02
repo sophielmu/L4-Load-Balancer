@@ -1,0 +1,56 @@
+﻿using System.Net;
+using System.Net.Sockets;
+
+namespace L4LoadBalancer
+{
+    public class TcpBalancer
+    {
+        private readonly int _port;
+        private readonly IPAddress _localAddress;
+        private readonly IServiceManager _serviceManager;
+        public TcpBalancer(int port, IPAddress localAddress, IServiceManager serviceManager)
+        {
+            _port = port;
+            _localAddress = localAddress;
+            _serviceManager = serviceManager;
+        }
+
+        public async Task RunAsync(CancellationToken cancellationToken)
+        {
+            var listener = new TcpListener(_localAddress, _port);
+            listener.Start();
+            Console.WriteLine("Starting load balancer.");
+
+            try
+            {
+                while (!cancellationToken.IsCancellationRequested)
+                {
+                    TcpClient client = await listener.AcceptTcpClientAsync(cancellationToken);
+
+                    var service = _serviceManager.GetNextService();
+                    if (service == null)
+                    {
+                        Console.WriteLine($"No backend services available.");
+                        client.Close();
+                        return;
+                    }
+
+                    // TODO: Open TCP connection, route traffic.
+                    // Use a new class to be the Proxy.
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                Console.WriteLine($"Stopping {nameof(TcpBalancer)}.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception thrown in {nameof(TcpBalancer)}.{nameof(RunAsync)}, ex: {ex}");
+            }
+            finally 
+            { 
+                listener.Stop(); 
+            }
+        }
+    }
+}

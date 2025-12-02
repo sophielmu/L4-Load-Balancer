@@ -1,2 +1,35 @@
-﻿// See https://aka.ms/new-console-template for more information
-Console.WriteLine("Hello, World!");
+﻿using L4LoadBalancer;
+using System.Net;
+
+public class Program
+{
+    private static async Task Main(string[] args)
+    {
+        // Mimic the list of available servers
+        List<IPEndPoint> ipEndpoints = new List<IPEndPoint>() 
+        {
+            new IPEndPoint(IPAddress.Loopback, 9001),
+            new IPEndPoint(IPAddress.Loopback, 9002)
+        };
+
+        var services = new List<Service>();
+        foreach (var ipEndpoint in ipEndpoints)
+        {
+            services.Add(new Service(ipEndpoint));
+        }
+
+        var serviceManager = new ServiceManager();
+        var tcpBalancer = new TcpBalancer(5000, IPAddress.Any, serviceManager);
+        var healthCheckService = new HealthCheckService(serviceManager);
+
+        var cancellationToken = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) => {
+            Console.WriteLine("Stopping application.");
+            cancellationToken.Cancel();
+            e.Cancel = true;
+        };
+
+        await tcpBalancer.RunAsync(cancellationToken.Token);
+        await healthCheckService.RunAsync(cancellationToken.Token);
+    }
+}
