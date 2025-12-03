@@ -16,7 +16,7 @@ namespace L4LoadBalancer
 
         public void MarkHealthy()
         {
-            lock (_lock) { _isHealthy = false; }
+            lock (_lock) { _isHealthy = true; }
         }
 
         public void MarkUnhealthy()
