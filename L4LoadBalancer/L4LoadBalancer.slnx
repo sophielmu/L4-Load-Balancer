@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
   <Project Path="L4LoadBalancer/L4LoadBalancer.csproj" />
   <Project Path="L4LoadBalancer_Tests/L4LoadBalancer_Tests.csproj" Id="d51431a2-0269-43e1-98be-7cdea9f1b906" />
 </Solution>
