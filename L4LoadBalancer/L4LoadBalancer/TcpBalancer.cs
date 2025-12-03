@@ -8,11 +8,13 @@ namespace L4LoadBalancer
         private readonly int _port;
         private readonly IPAddress _localAddress;
         private readonly IServiceManager _serviceManager;
-        public TcpBalancer(int port, IPAddress localAddress, IServiceManager serviceManager)
+        private readonly IProxyFactory _proxyFactory;
+        public TcpBalancer(int port, IPAddress localAddress, IServiceManager serviceManager, IProxyFactory proxyFactory)
         {
             _port = port;
             _localAddress = localAddress;
             _serviceManager = serviceManager;
+            _proxyFactory = proxyFactory;
         }
 
         public async Task RunAsync(CancellationToken cancellationToken)
@@ -35,7 +37,7 @@ namespace L4LoadBalancer
                         continue;
                     }
 
-                    var proxy = new Proxy(client, service.EndPoint);
+                    var proxy = _proxyFactory.CreateProxy(client, service.EndPoint);
 
                     _ = proxy.RunAsync(cancellationToken);
                 }
