@@ -8,7 +8,7 @@ namespace L4LoadBalancer
     {
         private readonly List<Service> _service = new List<Service>();
         private readonly Lock _lock = new Lock();
-        private int _position;
+        private int _position = -1;
 
         /// <summary>
         /// Get next healthy service to route traffic to, using round-robin approach.
