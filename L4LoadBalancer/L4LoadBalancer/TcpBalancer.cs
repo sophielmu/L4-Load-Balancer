@@ -32,11 +32,12 @@ namespace L4LoadBalancer
                     {
                         Console.WriteLine($"No backend services available.");
                         client.Close();
-                        return;
+                        continue;
                     }
 
-                    // TODO: Open TCP connection, route traffic.
-                    // Use a new class to be the Proxy.
+                    var proxy = new Proxy(client, service.EndPoint);
+
+                    _ = proxy.RunAsync(cancellationToken);
                 }
             }
             catch (OperationCanceledException)
