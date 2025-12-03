@@ -5,7 +5,7 @@ namespace L4LoadBalancer_Tests
 {
     public class ServiceManager_Tests
     {
-        private readonly ServiceManager _sut = new ServiceManager();
+        private readonly ServiceManager _sut = new ServiceManager(new List<Service>());
 
         [Fact]
         public void AddService_Should_Add_Service_To_List()
