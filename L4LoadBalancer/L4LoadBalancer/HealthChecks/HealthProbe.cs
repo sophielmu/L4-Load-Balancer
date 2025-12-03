@@ -1,6 +1,6 @@
 ﻿using System.Net.Sockets;
 
-namespace L4LoadBalancer
+namespace L4LoadBalancer.HealthChecks
 {
     public class HealthProbe : IHealthProbe
     {

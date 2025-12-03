@@ -1,4 +1,4 @@
-﻿namespace L4LoadBalancer
+﻿namespace L4LoadBalancer.HealthChecks
 {
     /// <summary>
     /// Periodically checks the health of backend services we want to route to.
