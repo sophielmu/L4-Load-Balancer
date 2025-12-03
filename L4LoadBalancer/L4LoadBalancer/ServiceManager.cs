@@ -1,14 +1,18 @@
-﻿
-namespace L4LoadBalancer
+﻿namespace L4LoadBalancer
 {
     /// <summary>
     /// Responsible for managing the list of services and returning the next available one.
     /// </summary>
     public class ServiceManager : IServiceManager
     {
-        private readonly List<Service> _service = new List<Service>();
+        private readonly List<Service> _services = new();
         private readonly Lock _lock = new Lock();
         private int _position = -1;
+
+        public ServiceManager(List<Service> services)
+        {
+            _services = services;
+        }
 
         /// <summary>
         /// Get next healthy service to route traffic to, using round-robin approach.
@@ -18,18 +22,18 @@ namespace L4LoadBalancer
         {
             lock (_lock)
             {
-                if (_service.Count == 0)
+                if (_services.Count == 0)
                 {
                     return null;
                 }
 
-                for (int i = 0; i < _service.Count; i++)
+                for (int i = 0; i < _services.Count; i++)
                 {
-                    _position = (_position + 1) % _service.Count;
+                    _position = (_position + 1) % _services.Count;
 
-                    if (_service[_position].IsHealthy())
+                    if (_services[_position].IsHealthy())
                     {
-                        return _service[_position];
+                        return _services[_position];
                     }
                 }
                 return null;
@@ -40,7 +44,7 @@ namespace L4LoadBalancer
         {
             lock (_lock)
             {
-                _service.Add(backend);
+                _services.Add(backend);
             }
         }
 
@@ -48,7 +52,7 @@ namespace L4LoadBalancer
         {
             lock (_lock)
             {
-                _service.Remove(backend);
+                _services.Remove(backend);
             }
         }
 
@@ -56,7 +60,7 @@ namespace L4LoadBalancer
         {
             lock (_lock)
             {
-                return _service;
+                return _services.ToArray();
             }
         }
     }

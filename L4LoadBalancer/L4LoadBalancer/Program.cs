@@ -18,7 +18,7 @@ public class Program
             services.Add(new Service(ipEndpoint));
         }
 
-        var serviceManager = new ServiceManager();
+        var serviceManager = new ServiceManager(services);
         var tcpBalancer = new TcpBalancer(5000, IPAddress.Any, serviceManager);
 
         var delayProvider = new DelayProvider();
@@ -27,12 +27,14 @@ public class Program
 
         var cancellationToken = new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) => {
-            Console.WriteLine("Stopping application.");
+            Console.WriteLine("Application shutdown requested.");
             cancellationToken.Cancel();
             e.Cancel = true;
         };
 
-        await tcpBalancer.RunAsync(cancellationToken.Token);
-        await healthCheckService.RunAsync(cancellationToken.Token);
+        var tcpTask = tcpBalancer.RunAsync(cancellationToken.Token);
+        var healthTask = healthCheckService.RunAsync(cancellationToken.Token);
+
+        await Task.WhenAll(tcpTask, healthTask);
     }
 }
