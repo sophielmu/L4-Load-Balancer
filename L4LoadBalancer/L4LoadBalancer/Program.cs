@@ -20,7 +20,10 @@ public class Program
 
         var serviceManager = new ServiceManager();
         var tcpBalancer = new TcpBalancer(5000, IPAddress.Any, serviceManager);
-        var healthCheckService = new HealthCheckService(serviceManager);
+
+        var delayProvider = new DelayProvider();
+        var healthCheckIntervalMilliseconds = 1000;
+        var healthCheckService = new HealthCheckService(serviceManager, new HealthProbe(), delayProvider, healthCheckIntervalMilliseconds);
 
         var cancellationToken = new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) => {

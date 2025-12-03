@@ -1,6 +1,4 @@
-﻿using System.Net.Sockets;
-
-namespace L4LoadBalancer
+﻿namespace L4LoadBalancer
 {
     /// <summary>
     /// Periodically checks the health of backend services we want to route to.
@@ -8,11 +6,17 @@ namespace L4LoadBalancer
     public class HealthCheckService
     {
         private readonly IServiceManager _serviceManager;
-        private readonly int _healthCheckIntervalMs = 10000;
+        private readonly IHealthProbe _healthProbe;
+        private readonly IDelayProvider _delayProvider;
+        private readonly int _healthCheckIntervalMilliseconds;
 
-        public HealthCheckService(IServiceManager serviceManager)
+        public HealthCheckService(IServiceManager serviceManager, IHealthProbe healthProbe, IDelayProvider delayProvider, 
+            int healthCheckIntervalMilliseconds)
         {
             _serviceManager = serviceManager;
+            _healthProbe = healthProbe;
+            _delayProvider = delayProvider;
+            _healthCheckIntervalMilliseconds = healthCheckIntervalMilliseconds;
         }
 
         public async Task RunAsync(CancellationToken cancellationToken)
@@ -23,7 +27,7 @@ namespace L4LoadBalancer
                 {
                     foreach (var service in _serviceManager.GetServices())
                     {
-                        var isHealthy = await IsServiceHealthyAsync(service, cancellationToken);
+                        var isHealthy = await _healthProbe.IsHealthyAsync(service, cancellationToken);
                         if (isHealthy && !service.IsHealthy())
                         {
                             service.MarkHealthy();
@@ -35,26 +39,12 @@ namespace L4LoadBalancer
                     }
 
                     // Wait before we check backend service health again.
-                    await Task.Delay(_healthCheckIntervalMs, cancellationToken);
+                    await _delayProvider.Delay(_healthCheckIntervalMilliseconds, cancellationToken);
                 }
             }
             catch (OperationCanceledException)
             {
                 Console.WriteLine($"Stopping {nameof(HealthCheckService)}.");
-            }
-        }
-
-        private async Task<bool> IsServiceHealthyAsync(Service service, CancellationToken cancellationToken)
-        {
-            try
-            {
-                using var client = new TcpClient();
-                await client.ConnectAsync(service.EndPoint, cancellationToken);
-                return client.Connected;
-            }
-            catch
-            {
-                return false;
             }
         }
     }
