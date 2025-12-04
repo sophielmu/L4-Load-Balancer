@@ -10,6 +10,8 @@ namespace L4LoadBalancer
         private readonly IServiceManager _serviceManager;
         private readonly IProxyFactory _proxyFactory;
         private readonly ITcpListenerFactory _listenerFactory;
+
+        private readonly List<Task> _activeProxies = new();
         public TcpBalancer(int port, IPAddress localAddress, IServiceManager serviceManager, IProxyFactory proxyFactory,
             ITcpListenerFactory listenerFactory)
         {
@@ -46,7 +48,8 @@ namespace L4LoadBalancer
 
                     var proxy = _proxyFactory.CreateProxy(client, service.EndPoint);
 
-                    _ = proxy.RunAsync(cancellationToken);
+                    var proxyTask = RunProxyAsync(proxy, cancellationToken);
+                    _activeProxies.Add(proxyTask);
                 }
             }
             catch (OperationCanceledException)
@@ -59,7 +62,21 @@ namespace L4LoadBalancer
             }
             finally 
             { 
-                listener.Stop(); 
+                listener.Stop();
+
+                await Task.WhenAll(_activeProxies);
+            }
+        }
+
+        private async Task RunProxyAsync(IProxy proxy, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await proxy.RunAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception while runing proxy, ex: {ex}");
             }
         }
     }
