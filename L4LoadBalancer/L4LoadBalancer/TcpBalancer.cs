@@ -19,7 +19,11 @@ namespace L4LoadBalancer
             _proxyFactory = proxyFactory;
             _listenerFactory = listenerFactory;
         }
-
+        /// <summary>
+        /// Accepts incoming TCP connections and proxies them to backend services.
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
         public async Task RunAsync(CancellationToken cancellationToken)
         {
             var listener = _listenerFactory.Create(_localAddress, _port);
