@@ -3,31 +3,38 @@ using System.Net.Sockets;
 
 namespace L4LoadBalancer
 {
-    public class Proxy
+    public class Proxy : IProxy
     {
-        private readonly TcpClient _tcpClient;
+        private readonly TcpClient _client;
+        private readonly TcpClient _backendClient;
         private readonly IPEndPoint _endpoint;
-        public Proxy(TcpClient tcpClient, IPEndPoint endpoint)
+        public Proxy(TcpClient client, TcpClient backendClient, IPEndPoint endpoint)
         {
-            _tcpClient = tcpClient;
+            _client = client;
+            _backendClient = backendClient;
             _endpoint = endpoint;
         }
 
+        /// <summary>
+        /// Runs the proxy to forward data between the client and the backend server, closing the connection 
+        /// when complete.
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
         public async Task RunAsync(CancellationToken cancellationToken)
         {
             try
             {
-                using var backendClient = new TcpClient();
-                await backendClient.ConnectAsync(_endpoint, cancellationToken);
+                await _backendClient.ConnectAsync(_endpoint, cancellationToken);
 
-                using var clientStream = _tcpClient.GetStream();
-                using var backendStream = backendClient.GetStream();
+                using var clientStream = _client.GetStream();
+                using var backendStream = _backendClient.GetStream();
 
                 var clientTask = clientStream.CopyToAsync(backendStream, cancellationToken);
                 var backendTask = backendStream.CopyToAsync(clientStream, cancellationToken);
 
-                backendClient.Close();
-                _tcpClient.Close();
+                _backendClient.Close();
+                _client.Close();
 
                 await Task.WhenAll(clientTask, backendTask);
             }
@@ -41,7 +48,8 @@ namespace L4LoadBalancer
             }
             finally
             {
-                _tcpClient.Close();
+                _client.Close();
+                _backendClient.Close();
             }
         }
     }

@@ -5,9 +5,9 @@ namespace L4LoadBalancer
 {
     public class ProxyFactory : IProxyFactory
     {
-        public Proxy CreateProxy(TcpClient client, IPEndPoint endpoint)
+        public IProxy CreateProxy(TcpClient client, IPEndPoint endpoint)
         {
-            return new Proxy(client, endpoint);
+            return new Proxy(client, new TcpClient(), endpoint);
         }
     }
 }

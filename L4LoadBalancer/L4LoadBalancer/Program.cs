@@ -20,7 +20,7 @@ public class Program
         }
 
         var serviceManager = new ServiceManager(services);
-        var tcpBalancer = new TcpBalancer(5000, IPAddress.Any, serviceManager, new ProxyFactory());
+        var tcpBalancer = new TcpBalancer(5000, IPAddress.Any, serviceManager, new ProxyFactory(), new TcpListenerFactory());
 
         var delayProvider = new DelayProvider();
         var healthCheckIntervalMilliseconds = 1000;
