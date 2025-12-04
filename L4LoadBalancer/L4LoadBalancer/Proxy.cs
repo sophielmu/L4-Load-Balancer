@@ -33,9 +33,6 @@ namespace L4LoadBalancer
                 var clientTask = clientStream.CopyToAsync(backendStream, cancellationToken);
                 var backendTask = backendStream.CopyToAsync(clientStream, cancellationToken);
 
-                _backendClient.Close();
-                _client.Close();
-
                 await Task.WhenAll(clientTask, backendTask);
             }
             catch (OperationCanceledException)
