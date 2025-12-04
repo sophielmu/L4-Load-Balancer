@@ -9,17 +9,20 @@ namespace L4LoadBalancer
         private readonly IPAddress _localAddress;
         private readonly IServiceManager _serviceManager;
         private readonly IProxyFactory _proxyFactory;
-        public TcpBalancer(int port, IPAddress localAddress, IServiceManager serviceManager, IProxyFactory proxyFactory)
+        private readonly ITcpListenerFactory _listenerFactory;
+        public TcpBalancer(int port, IPAddress localAddress, IServiceManager serviceManager, IProxyFactory proxyFactory,
+            ITcpListenerFactory listenerFactory)
         {
             _port = port;
             _localAddress = localAddress;
             _serviceManager = serviceManager;
             _proxyFactory = proxyFactory;
+            _listenerFactory = listenerFactory;
         }
 
         public async Task RunAsync(CancellationToken cancellationToken)
         {
-            var listener = new TcpListener(_localAddress, _port);
+            var listener = _listenerFactory.Create(_localAddress, _port);
             listener.Start();
             Console.WriteLine("Starting load balancer.");
 

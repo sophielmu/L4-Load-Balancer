@@ -1,4 +1,5 @@
 ﻿using L4LoadBalancer;
+using L4LoadBalancer.HealthChecks;
 using Moq;
 using System.Net;
 
